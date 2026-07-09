@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\StarDocumentMarkup;
+namespace LauLamanApps\ReceiptPrinter\StarDocumentMarkup;
 
-use LauLaman\ReceiptPrinter\Domain\Receipt;
+use LauLamanApps\ReceiptPrinter\Domain\Receipt;
 
 final readonly class MarkupTransformer
 {

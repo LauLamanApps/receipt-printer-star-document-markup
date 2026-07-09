@@ -1,9 +1,9 @@
 # Star Document Markup to Printer Control Commands
 
-Convert print data created in Star Document Markup format into printer control commands supported by `laulaman/receipt-printer`
+Convert print data created in Star Document Markup format into printer control commands supported by `laulamanapps/receipt-printer`
 Fully written in PHP so no [CPUtil](CPUtil) or [.NET](dotnet) needed
 
-This library can be used with all printers supported by `laulaman/receipt-printer`.
+This library can be used with all printers supported by `laulamanapps/receipt-printer`.
 
 
 
@@ -71,6 +71,6 @@ $receipt = $transformer->toReceipt($markup);
 
 
 <!--- Links -->
-[CPUtil]: https://github.com/laulaman/receipt-printer/tree/master/CPUtil
+[CPUtil]: https://github.com/laulamanapps/receipt-printer/tree/master/CPUtil
 [dotnet]: https://star-m.jp/products/s_print/sdk/StarCloudPRNT/manual/en/api-guide.html
 [designer]: https://star-document-markup-designer.smcs.site/main/index#designer

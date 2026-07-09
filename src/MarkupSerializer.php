@@ -2,35 +2,35 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\StarDocumentMarkup;
+namespace LauLamanApps\ReceiptPrinter\StarDocumentMarkup;
 
-use LauLaman\ReceiptPrinter\Domain\Command\Action\Cut;
-use LauLaman\ReceiptPrinter\Domain\Command\Action\Feed;
-use LauLaman\ReceiptPrinter\Domain\Command\Action\OpenDrawer;
-use LauLaman\ReceiptPrinter\Domain\Command\Command;
-use LauLaman\ReceiptPrinter\Domain\Command\ContainerCommand;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\Barcode;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\Column;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\GS1DataBarExpanded;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\Logo;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\Pdf417;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\QRCode;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\Separator;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\Space;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\Text;
-use LauLaman\ReceiptPrinter\Domain\Command\Layout\Align;
-use LauLaman\ReceiptPrinter\Domain\Command\Layout\NewLine;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Bold;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Font;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Invert;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Magnify;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Negative;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Underline;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Upperline;
-use LauLaman\ReceiptPrinter\Domain\Enum\Alignment;
-use LauLaman\ReceiptPrinter\Domain\Enum\BarcodeType;
-use LauLaman\ReceiptPrinter\Domain\Enum\FontType;
-use LauLaman\ReceiptPrinter\Domain\Receipt;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Action\Cut;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Action\Feed;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Action\OpenDrawer;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Command;
+use LauLamanApps\ReceiptPrinter\Domain\Command\ContainerCommand;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Barcode;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Column;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\GS1DataBarExpanded;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Logo;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Pdf417;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\QRCode;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Separator;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Space;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Text;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Align;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Layout\NewLine;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Bold;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Font;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Invert;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Magnify;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Negative;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Underline;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Upperline;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\Alignment;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\BarcodeType;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\FontType;
+use LauLamanApps\ReceiptPrinter\Domain\Receipt;
 
 /**
  * Serializes Receipt domain objects into Star Document Markup

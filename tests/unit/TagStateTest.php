@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\LauLaman\ReceiptPrinter\StarDocumentMarkup;
+namespace Tests\Unit\LauLamanApps\ReceiptPrinter\StarDocumentMarkup;
 
-use LauLaman\ReceiptPrinter\Domain\Command\Command;
-use LauLaman\ReceiptPrinter\Domain\Command\Layout\Align;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Bold;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Font;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Invert;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Magnify;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Negative;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Underline;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Upperline;
-use LauLaman\ReceiptPrinter\Domain\Enum\Alignment;
-use LauLaman\ReceiptPrinter\Domain\Enum\FontType;
-use LauLaman\ReceiptPrinter\StarDocumentMarkup\TagState;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Command;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Layout\Align;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Bold;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Font;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Invert;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Magnify;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Negative;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Underline;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Upperline;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\Alignment;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\FontType;
+use LauLamanApps\ReceiptPrinter\StarDocumentMarkup\TagState;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;

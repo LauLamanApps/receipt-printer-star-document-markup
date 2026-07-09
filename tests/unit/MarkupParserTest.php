@@ -2,26 +2,26 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\LauLaman\ReceiptPrinter\StarDocumentMarkup;
+namespace Tests\Unit\LauLamanApps\ReceiptPrinter\StarDocumentMarkup;
 
-use LauLaman\ReceiptPrinter\Domain\Command\Action\Cut;
-use LauLaman\ReceiptPrinter\Domain\Command\Action\Feed;
-use LauLaman\ReceiptPrinter\Domain\Command\Action\OpenDrawer;
-use LauLaman\ReceiptPrinter\Domain\Command\Command;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\Barcode;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\Column;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\QRCode;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\Separator;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\Space;
-use LauLaman\ReceiptPrinter\Domain\Command\Draw\Text;
-use LauLaman\ReceiptPrinter\Domain\Command\Layout\NewLine;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Bold;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Font;
-use LauLaman\ReceiptPrinter\Domain\Command\Style\Magnify;
-use LauLaman\ReceiptPrinter\Domain\Enum\BarcodeType;
-use LauLaman\ReceiptPrinter\Domain\Enum\FontType;
-use LauLaman\ReceiptPrinter\Domain\Enum\QRCodeErrorCorrection;
-use LauLaman\ReceiptPrinter\StarDocumentMarkup\MarkupParser;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Action\Cut;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Action\Feed;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Action\OpenDrawer;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Command;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Barcode;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Column;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\QRCode;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Separator;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Space;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Text;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Layout\NewLine;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Bold;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Font;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Magnify;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\BarcodeType;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\FontType;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\QRCodeErrorCorrection;
+use LauLamanApps\ReceiptPrinter\StarDocumentMarkup\MarkupParser;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestDox;
