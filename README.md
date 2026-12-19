@@ -74,3 +74,7 @@ $receipt = $transformer->toReceipt($markup);
 [CPUtil]: https://star-m.jp/products/s_print/sdk/StarCloudPRNT/manual/en/cputil.html
 [dotnet]: https://star-m.jp/products/s_print/sdk/StarCloudPRNT/manual/en/api-guide.html
 [designer]: https://star-document-markup-designer.smcs.site/main/index#designer
+
+## License
+
+[MIT](LICENSE)
