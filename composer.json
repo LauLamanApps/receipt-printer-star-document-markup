@@ -42,7 +42,7 @@
   ],
   "require": {
     "php": "^8.2",
-    "laulamanapps/receipt-printer": "dev-main"
+    "laulamanapps/receipt-printer": "^1.0"
   },
   "suggest": {
     "laulamanapps/receipt-printer-driver-star-micronics": "Driver for Star Micronics printers"
@@ -67,6 +67,11 @@
     "test": "vendor/bin/phpunit -c ./phpunit.xml",
     "test-coverage": "vendor/bin/phpunit -c ./phpunit.xml --coverage-html coverage"
   },
-  "minimum-stability": "stable",
+  "extra": {
+    "branch-alias": {
+      "dev-main": "1.x-dev"
+    }
+  },
+  "minimum-stability": "dev",
   "prefer-stable": true
 }
