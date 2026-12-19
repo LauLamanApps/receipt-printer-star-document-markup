@@ -12,6 +12,8 @@ use LauLamanApps\ReceiptPrinter\Domain\Command\ContainerCommand;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Barcode;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Column;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\GS1DataBarExpanded;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\ImageFile;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\ImageUrl;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Logo;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Pdf417;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\QRCode;
@@ -71,6 +73,11 @@ final class MarkupSerializer
             $command instanceof Feed => '[feed: length ' . ($command->lines * 4) . "mm]\\\n",
             $command instanceof OpenDrawer => "[drawer]\\n",
             $command instanceof Logo => '[logo: key ' . str_pad((string)$command->number, 2, '0', STR_PAD_LEFT) . '; s ' . $command->scale . "]\n",
+            $command instanceof ImageUrl => self::imageToMarkup($command),
+            $command instanceof ImageFile => throw new \InvalidArgumentException(sprintf(
+                'Image file "%s" cannot be converted to Star Document Markup, which only supports images from a URL. Use ImageUrl instead.',
+                $command->filePath
+            )),
             $command instanceof QRCode => '[barcode: type qr; data ' . $command->data . ']',
             $command instanceof Barcode => self::barcodeToMarkup($command),
             $command instanceof Pdf417 => '[barcode: type pdf417; data ' . $command->data . ']',
@@ -188,6 +195,25 @@ final class MarkupSerializer
             $command instanceof ContainerCommand => implode('', array_map(fn($c) => self::flattenText($c), $command->children())),
             default => '',
         };
+    }
+
+    private static function imageToMarkup(ImageUrl $command): string
+    {
+        // These characters have a meaning in markup. Data URLs need their ; and never contain brackets.
+        $url = strncasecmp($command->url, 'data:', 5) === 0
+            ? $command->url
+            : str_replace([';', '[', ']', '\\'], ['%3B', '%5B', '%5D', '%5C'], $command->url);
+
+        $markup = '[image: url ' . $url;
+        if ($command->width !== null) {
+            $markup .= '; width ' . $command->width;
+        }
+        if ($command->minWidth !== null) {
+            $markup .= '; min-width ' . $command->minWidth;
+        }
+
+        // The paper already moves to the next line after an image
+        return $markup . "]\\\n";
     }
 
     private static function cutToMarkup(Cut $command): string

@@ -10,6 +10,8 @@ use LauLamanApps\ReceiptPrinter\Domain\Command\Action\OpenDrawer;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Command;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Barcode;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Column;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\ImageUrl;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\ImageWidth;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Logo;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Pdf417;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\QRCode;
@@ -51,9 +53,22 @@ final class MarkupParser
 
         $line = trim($line);
 
-        // Empty lines - just skip them, don't add NewLine
-        if (empty($line)) {
+        // An empty line is a line feed
+        if ($line === '') {
+            if (!$isLastLine) {
+                $state->addContent(new NewLine());
+            }
             return;
+        }
+
+        // A single \ at the end escapes the line feed; \\ is an escaped backslash
+        $trailingBackslashes = strlen($line) - strlen(rtrim($line, '\\'));
+        $escapesLineFeed = $trailingBackslashes % 2 === 1;
+        if ($escapesLineFeed) {
+            $line = substr($line, 0, -1);
+            if ($line === '') {
+                return;
+            }
         }
 
         // Check if line is a separator (repeated character)
@@ -72,7 +87,7 @@ final class MarkupParser
             } else {
                 // Plain text
                 $text = self::unescapeText($token["content"]);
-                if (!empty($text)) {
+                if ($text !== '') {
                     $state->addContent(new Text($text));
                 }
             }
@@ -80,8 +95,9 @@ final class MarkupParser
 
         // Add NewLine at end of line unless:
         // 1. It's the last line
-        // 2. Line only contains a column tag
-        if (!$isLastLine) {
+        // 2. The line feed is escaped
+        // 3. Line only contains a column tag
+        if (!$isLastLine && !$escapesLineFeed) {
             if (count($tokens) === 1 && $tokens[0]["type"] === "tag") {
                 $parts = self::parseTagParts($tokens[0]["content"]);
                 $tagName = self::normalizeTag($parts["name"]);
@@ -131,7 +147,7 @@ final class MarkupParser
             if ($tagName === 'plain') {
                 $state->closePlain();
                 return;
-            } elseif (!in_array($tagName, ['cut', 'feed', 'space', 'separator', 'logo', 'barcode', 'column'])) {
+            } elseif (!in_array($tagName, ['cut', 'feed', 'space', 'separator', 'logo', 'barcode', 'column', 'image'])) {
                 // Only close container tags, not action/draw tags
                 $state->closeTag($tagName);
                 return;
@@ -210,6 +226,7 @@ final class MarkupParser
             'cut' => self::parseCut($params),
             'feed' => self::parseFeed($params),
             'logo' => self::parseLogo($params),
+            'image' => self::parseImage($params),
             'barcode' => self::parseBarcode($params),
             default => null,
         };
@@ -238,9 +255,9 @@ final class MarkupParser
         $indent = isset($params['indent']) ? (int) $params['indent'] : null;
 
         return new Column(
-            $left ? [new Text($left)] : [],
-            $right ? [new Text($right)] : [],
-            $short ? [new Text($short)] : null,
+            $left !== '' ? [new Text($left)] : [],
+            $right !== '' ? [new Text($right)] : [],
+            $short !== null && $short !== '' ? [new Text($short)] : null,
             $indent
         );
     }
@@ -275,6 +292,23 @@ final class MarkupParser
         $key = isset($params['key']) ? (int)$params['key'] : 1;
         $scale = isset($params['s']) ? (int)$params['s'] : 1;
         return new Logo($key, $scale);
+    }
+
+    private static function parseImage(array $params): ImageUrl
+    {
+        $url = $params['url'] ?? null;
+        if (!is_string($url)) {
+            throw new \InvalidArgumentException('An [image] tag needs a url.');
+        }
+
+        $width = $params['width'] ?? $params['w'] ?? null;
+        $minWidth = $params['min-width'] ?? null;
+
+        return new ImageUrl(
+            $url,
+            $width === null ? null : ImageWidth::fromString((string) $width),
+            $minWidth === null ? null : ImageWidth::fromString((string) $minWidth),
+        );
     }
 
     private static function parseBarcode(array $params): ?Command
@@ -422,7 +456,8 @@ final class MarkupParser
         $paramsString = trim(substr($tagContent, $colonPos + 1));
 
         $params = [];
-        $paramPairs = explode(';', $paramsString);
+        // The ; before base64 belongs to a data URL
+        $paramPairs = preg_split('/;(?!base64,)/i', $paramsString);
 
         foreach ($paramPairs as $pair) {
             $pair = trim($pair);

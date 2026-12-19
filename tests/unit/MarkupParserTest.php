@@ -10,6 +10,9 @@ use LauLamanApps\ReceiptPrinter\Domain\Command\Action\OpenDrawer;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Command;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Barcode;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Column;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\ImageFile;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\ImageUrl;
+use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\ImageWidth;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\QRCode;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Separator;
 use LauLamanApps\ReceiptPrinter\Domain\Command\Draw\Space;
@@ -21,7 +24,9 @@ use LauLamanApps\ReceiptPrinter\Domain\Command\Style\Magnify;
 use LauLamanApps\ReceiptPrinter\Domain\Enum\BarcodeType;
 use LauLamanApps\ReceiptPrinter\Domain\Enum\FontType;
 use LauLamanApps\ReceiptPrinter\Domain\Enum\QRCodeErrorCorrection;
+use LauLamanApps\ReceiptPrinter\Domain\Receipt;
 use LauLamanApps\ReceiptPrinter\StarDocumentMarkup\MarkupParser;
+use LauLamanApps\ReceiptPrinter\StarDocumentMarkup\MarkupSerializer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestDox;
@@ -202,5 +207,97 @@ final class MarkupParserTest extends TestCase
         self::assertEquals(new Bold(new Text('B')), $commands[1]);
         self::assertInstanceOf(NewLine::class, $commands[2]);
         self::assertEquals(new Text('C'), $commands[3]);
+    }
+
+    #[Test]
+    #[TestDox('It follows the line feed rules of Star Document Markup')]
+    #[DataProvider('lineFeedProvider')]
+    public function itParsesLineFeeds(string $markup, array $expected): void
+    {
+        self::assertEquals($expected, MarkupParser::parse($markup)->getCommands());
+    }
+
+    public static function lineFeedProvider(): iterable
+    {
+        yield 'escaped line feed' => ["a\\\nb", [new Text('a'), new Text('b')]];
+        yield 'escaped line feed, windows line endings' => ["a\\\r\nb", [new Text('a'), new Text('b')]];
+        yield 'escaped backslash' => ["a\\\\\nb", [new Text('a\\'), new NewLine(), new Text('b')]];
+        yield 'empty line' => ["a\n\nb", [new Text('a'), new NewLine(), new NewLine(), new Text('b')]];
+        yield 'zero' => ["0\nb", [new Text('0'), new NewLine(), new Text('b')]];
+    }
+
+    #[Test]
+    #[TestDox('It parses images')]
+    #[DataProvider('imageProvider')]
+    public function itParsesImages(string $markup, ImageUrl $expected): void
+    {
+        self::assertEquals([$expected], MarkupParser::parse($markup)->getCommands());
+    }
+
+    public static function imageProvider(): iterable
+    {
+        yield 'url only' => ['[image: url https://example.com/logo.png]', new ImageUrl('https://example.com/logo.png')];
+        yield 'width and min-width' => [
+            '[image: url https://example.com/logo.png?a=1&b=2; width 60%; min-width 48mm]',
+            new ImageUrl('https://example.com/logo.png?a=1&b=2', ImageWidth::percent(60), ImageWidth::millimetres(48)),
+        ];
+        yield 'short width in dots' => [
+            '[image: url https://example.com/logo.png; w 200]',
+            new ImageUrl('https://example.com/logo.png', ImageWidth::dots(200)),
+        ];
+        yield 'data url' => [
+            '[image: url data:image/png;base64,iVBORw0KGgo=; width 50%]',
+            new ImageUrl('data:image/png;base64,iVBORw0KGgo=', ImageWidth::percent(50)),
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('invalidImageProvider')]
+    public function itRejectsInvalidImages(string $markup): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        MarkupParser::parse($markup);
+    }
+
+    public static function invalidImageProvider(): iterable
+    {
+        yield 'no url' => ['[image: width 60%]'];
+        yield 'no parameters' => ['[image]'];
+        yield 'local file' => ['[image: url file:///etc/passwd]'];
+        yield 'width' => ['[image: url https://example.com/logo.png; width wide]'];
+    }
+
+    #[Test]
+    public function imagesSurviveARoundTrip(): void
+    {
+        $commands = [
+            new Text('before'),
+            new NewLine(),
+            new Bold(new ImageUrl('https://example.com/logo.png', ImageWidth::percent(60), ImageWidth::millimetres(48))),
+            new ImageUrl('data:image/png;base64,iVBORw0KGgo='),
+            new Text('after'),
+        ];
+
+        $markup = MarkupSerializer::serialize(new Receipt([], $commands));
+
+        self::assertStringContainsString("[image: url https://example.com/logo.png; width 60%; min-width 48mm]\\\n", $markup);
+        self::assertEquals($commands, MarkupParser::parse($markup)->getCommands());
+    }
+
+    #[Test]
+    public function itEscapesMarkupCharactersInAnImageUrl(): void
+    {
+        $markup = MarkupSerializer::serialize(new Receipt([], [new ImageUrl('https://example.com/a;b].png')]));
+
+        self::assertEquals([new ImageUrl('https://example.com/a%3Bb%5D.png')], MarkupParser::parse($markup)->getCommands());
+    }
+
+    #[Test]
+    public function itRefusesToDropAnImageFile(): void
+    {
+        $this->expectExceptionMessage('"logo.png" cannot be converted');
+
+        MarkupSerializer::serialize(new Receipt([], [new Bold(new ImageFile('logo.png', 384, 0))]));
     }
 }

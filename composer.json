@@ -19,7 +19,7 @@
   ],
   "require": {
     "php": "^8.2",
-    "laulamanapps/receipt-printer": "^1.0"
+    "laulamanapps/receipt-printer": "^1.1"
   },
   "suggest": {
     "laulamanapps/receipt-printer-driver-star-micronics": "Driver for Star Micronics printers"

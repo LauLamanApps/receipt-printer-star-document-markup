@@ -65,7 +65,7 @@ and convert it back to a receipt:
 
 ```php
 $transformer = new MarkupTransformer();
-$receipt = $transformer->toReceipt($markup);
+$receipt = $transformer->fromMarkup($markup);
 ```
 
 
@@ -74,6 +74,19 @@ $receipt = $transformer->toReceipt($markup);
 [CPUtil]: https://star-m.jp/products/s_print/sdk/StarCloudPRNT/manual/en/cputil.html
 [dotnet]: https://star-m.jp/products/s_print/sdk/StarCloudPRNT/manual/en/api-guide.html
 [designer]: https://star-document-markup-designer.smcs.site/main/index#designer
+
+## Images
+
+The [`[image]` tag](https://star-m.jp/products/s_print/sdk/StarDocumentMarkup/manual/en/tag-reference/image/index.html) is converted
+to an `ImageUrl` command and back:
+
+```txt
+[image: url https://example.com/logo.png; width 60%; min-width 48mm]\
+```
+
+Downloading images is off by default, see
+[Images from a URL](https://github.com/LauLamanApps/receipt-printer-driver-star-micronics#images-from-a-url). Markup has no local
+images, so converting an `ImageFile` to markup throws an `InvalidArgumentException`.
 
 ## License
 
