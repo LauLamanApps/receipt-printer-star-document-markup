@@ -30,6 +30,11 @@ use LauLamanApps\ReceiptPrinter\Domain\Receipt;
  */
 final class MarkupParser
 {
+    private const QUOTED_VALUE = '"(?:[^"\\\\]|\\\\.)*+"';
+
+    /** "name", "name value" or "name "quoted value"". The ; before base64 belongs to a data URL. */
+    private const PARAMETER = '\s*+[^\s;\]]++\s++' . self::QUOTED_VALUE . '\s*+(?=[;\]]|$)|(?:[^;\]\\\\]|\\\\.|\\\\$|;(?=base64,))++';
+
     public static function parse(string $markup): Receipt
     {
         $lines = explode("\n", $markup);
@@ -249,9 +254,9 @@ final class MarkupParser
 
     private static function parseColumn(array $params): ?Command
     {
-        $left = isset($params['left']) ? self::unescapeText($params['left']) : '';
-        $right = isset($params['right']) ? self::unescapeText($params['right']) : '';
-        $short = isset($params['short']) ? self::unescapeText($params['short']) : null;
+        $left = isset($params['left']) ? (string) $params['left'] : '';
+        $right = isset($params['right']) ? (string) $params['right'] : '';
+        $short = isset($params['short']) ? (string) $params['short'] : null;
         $indent = isset($params['indent']) ? (int) $params['indent'] : null;
 
         return new Column(
@@ -396,12 +401,7 @@ final class MarkupParser
 
                 $tagStart = $i + 1;
                 $i++;
-                while ($i < $length) {
-                    if ($line[$i] === ']' && ($i === 0 || $line[$i - 1] !== '\\')) {
-                        break;
-                    }
-                    $i++;
-                }
+                $i += self::tagLength(substr($line, $tagStart));
 
                 if ($i >= $length) {
                     $buffer .= '[' . substr($line, $tagStart);
@@ -456,10 +456,9 @@ final class MarkupParser
         $paramsString = trim(substr($tagContent, $colonPos + 1));
 
         $params = [];
-        // The ; before base64 belongs to a data URL
-        $paramPairs = preg_split('/;(?!base64,)/i', $paramsString);
+        preg_match_all('/(?:' . self::PARAMETER . ')/i', $paramsString, $matches);
 
-        foreach ($paramPairs as $pair) {
+        foreach ($matches[0] as $pair) {
             $pair = trim($pair);
             if (empty($pair)) continue;
 
@@ -469,19 +468,32 @@ final class MarkupParser
             } else {
                 $key = trim(substr($pair, 0, $spacePos));
                 $value = trim(substr($pair, $spacePos + 1));
-                $params[$key] = $value;
+                $params[$key] = self::unescapeValue($value);
             }
         }
 
         return ['name' => $name, 'params' => $params];
     }
 
+    /** Length of the tag up to its ], which can also be part of a quoted or escaped value */
+    private static function tagLength(string $tag): int
+    {
+        preg_match('/^(?:[^:;\]\\\\]*:)?(?:' . self::PARAMETER . '|;)*/i', $tag, $matches);
+
+        return strlen($matches[0]);
+    }
+
+    private static function unescapeValue(string $value): string
+    {
+        if (preg_match('/^' . self::QUOTED_VALUE . '$/', $value)) {
+            $value = substr($value, 1, -1);
+        }
+
+        return preg_replace('/\\\\([\\\\\[\]"])/', '$1', $value);
+    }
+
     private static function unescapeText(string $text): string
     {
-        return str_replace(
-            ["\\[", "\\]", "\\\\"],
-            ['[', ']', '\\'],
-            $text
-        );
+        return preg_replace('/\\\\([\\\\\[\]])/', '$1', $text);
     }
 }

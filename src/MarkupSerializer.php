@@ -78,10 +78,10 @@ final class MarkupSerializer
                 'Image file "%s" cannot be converted to Star Document Markup, which only supports images from a URL. Use ImageUrl instead.',
                 $command->filePath
             )),
-            $command instanceof QRCode => '[barcode: type qr; data ' . $command->data . ']',
+            $command instanceof QRCode => '[barcode: type qr; data ' . self::escapeValue($command->data) . ']',
             $command instanceof Barcode => self::barcodeToMarkup($command),
-            $command instanceof Pdf417 => '[barcode: type pdf417; data ' . $command->data . ']',
-            $command instanceof GS1DataBarExpanded => '[barcode: type gs1databar-expanded; data ' . $command->data . ']',
+            $command instanceof Pdf417 => '[barcode: type pdf417; data ' . self::escapeValue($command->data) . ']',
+            $command instanceof GS1DataBarExpanded => '[barcode: type gs1databar-expanded; data ' . self::escapeValue($command->data) . ']',
             default => null,
         };
     }
@@ -173,11 +173,11 @@ final class MarkupSerializer
 
     private static function columnToMarkup(Column $command): string
     {
-        $column = '[column: left ' . implode('', array_map(fn($c) => self::flattenText($c), $command->left));
-        $column .= '; right ' . implode('', array_map(fn($c) => self::flattenText($c), $command->right));
+        $column = '[column: left ' . self::escapeValue(implode('', array_map(fn($c) => self::flattenText($c), $command->left)));
+        $column .= '; right ' . self::escapeValue(implode('', array_map(fn($c) => self::flattenText($c), $command->right)));
 
         if ($command->short) {
-            $column .= '; short ' . implode('', array_map(fn($c) => self::flattenText($c), $command->short));
+            $column .= '; short ' . self::escapeValue(implode('', array_map(fn($c) => self::flattenText($c), $command->short)));
         }
 
         if ($command->indent) {
@@ -239,7 +239,7 @@ final class MarkupSerializer
         };
 
         $hri = $command->hri ? '; hri' : '';
-        return '[barcode: type ' . $type . '; data ' . $command->data . $hri . ']';
+        return '[barcode: type ' . $type . '; data ' . self::escapeValue($command->data) . $hri . ']';
     }
 
     private static function getChildrenText($command): string
@@ -256,6 +256,16 @@ final class MarkupSerializer
         }
 
         return implode('', $texts);
+    }
+
+    /** Puts a parameter value in quotes when it has characters with a meaning in a tag */
+    private static function escapeValue(string $value): string
+    {
+        if (!preg_match('/[;\[\]"\\\\]|^\s|\s$/', $value)) {
+            return $value;
+        }
+
+        return '"' . str_replace(['\\', '"'], ['\\\\', '\\"'], $value) . '"';
     }
 
     private static function escapeText(string $text): string

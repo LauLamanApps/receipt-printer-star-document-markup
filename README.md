@@ -1,37 +1,53 @@
-# Star Document Markup to Printer Control Commands
+# Star Document Markup for Receipt Printer
 
-Convert print data created in Star Document Markup format into printer control commands supported by `laulamanapps/receipt-printer`
-Fully written in PHP so no [CPUtil][CPUtil] or [.NET][dotnet] needed
+Converts [Star Document Markup][markup] to a receipt of
+[`laulamanapps/receipt-printer`](https://github.com/LauLamanApps/receipt-printer), and back. Written in PHP, so
+no [CPUtil][CPUtil] or [.NET][dotnet] is needed. The receipt prints on every printer the core package supports.
 
-This library can be used with all printers supported by `laulamanapps/receipt-printer`.
+## Installation
 
+```bash
+composer require laulamanapps/receipt-printer-star-document-markup
+```
 
-
-example:
+## Usage
 
 ```php
+use LauLamanApps\ReceiptPrinter\StarDocumentMarkup\MarkupTransformer;
 
-$receipt = new Receipt(
-    [], // settings
-    [
-        new Align(
-            Alignment::CENTER,
-            new Bold(new Magnify(3, text: new Text("Wi-Fi"))), new NewLine(),
-            new Magnify(2, text: new Text("YourWifi")), new NewLine(),
-            new Separator(),
-            new Magnify(2, text: new Negative(new Text("12345-67890"))), new NewLine(),
-            new Font(FontType::B, new Underline(new Text("Valid until {$date}"))), new NewLine(),
-            new Separator("."),
-            new QRCode("WIFI:T:nopass;S:SSID;;", 8, QRCodeErrorCorrection::MEDIUM)
-        ),
-        new Cut(partial: true)
-    ]
-);
+$receipt = MarkupTransformer::fromMarkup(<<<'MARKUP'
+    [align: middle]\
+    [magnify: width 2; height 2]\
+    Wi-Fi
+    [magnify]\
+    [align]\
+    [column: left Coffee; right 2.50]
+    [barcode: type qr; data https://example.com; cell 6]
+    [cut: partial]
+    MARKUP);
 
-$markupTransformer = new MarkupTransformer();
-$markup = $markupTransformer->toMarkup($receipt);
+$printer->print($receipt);
 ```
-The output:
+
+And from a receipt to markup:
+
+```php
+use LauLamanApps\ReceiptPrinter\Domain\Enum\Alignment;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\FontType;
+use LauLamanApps\ReceiptPrinter\Domain\ReceiptBuilder;
+
+$receipt = ReceiptBuilder::create()
+    ->align(Alignment::CENTER)
+        ->bold()->magnify(3, text: 'Wi-Fi')->end()
+        ->newline()
+        ->separator()
+        ->font(FontType::B)->underline('Valid until 2026-02-06')->end()
+    ->end()
+    ->cut(partial: true)
+    ->build();
+
+echo MarkupTransformer::toMarkup($receipt);
+```
 
 ```txt
 [align: middle]\
@@ -40,40 +56,40 @@ The output:
 Wi-Fi[magnify]\
 [bold]\
 
-[magnify: width 2; height 2]\
-YourWifi[magnify]\
-
 ----------------------------------------
-[magnify: width 2; height 2]\
-[negative: on]\
-12345-67890[negative]\
-[magnify]\
-
 [font: b]\
 [underline: on]\
 Valid until 2026-02-06[underline]\
 [font]\
-
-........................................
-[barcode: type qr; data WIFI:T:nopass;S:SSID;;][align]\
+[align]\
 [cut: partial]
 ```
 
-This can be pasted in to the [star document markup designer][designer] tool.
+Paste it in the [Star Document Markup Designer][designer] to see what it prints.
 
-and convert it back to a receipt:
+## Supported tags
 
-```php
-$transformer = new MarkupTransformer();
-$receipt = $transformer->fromMarkup($markup);
+| Tag | Notes |
+|---|---|
+| `align`, `bold`, `font`, `invert`, `negative`, `underline`, `upperline`, `magnify` (`mag`), `plain` | Styles; `[tag]` without parameters closes it, `[plain]` closes all |
+| `column` (`col`) | `left`, `right`, `short`, `indent` |
+| `barcode` (`bc`) | `type` (`qr`, `pdf417`, `code39`, `code93`, `code128`, `ean8`, `ean13`, `upca`, `upce`, `itf`), `data`; QR: `cell`, `level` |
+| `image` | See [Images](#images) |
+| `logo`, `cut`, `feed`, `space` (`sp`), `drawer` | |
+
+A line of at least three `-`, `=`, `_`, `*`, `#`, `~` or `.` is a separator. A `\` at the end of a line
+joins it with the next line. Tags that are not supported are left out.
+
+Put a value with a `;` or `]` in quotes, and escape `"` and `\` in it with a `\`. `toMarkup()` does this for you:
+
+```txt
+[barcode: type qr; data "WIFI:T:nopass;S:SSID;;"]
 ```
 
+## Limitations
 
-
-<!--- Links -->
-[CPUtil]: https://star-m.jp/products/s_print/sdk/StarCloudPRNT/manual/en/cputil.html
-[dotnet]: https://star-m.jp/products/s_print/sdk/StarCloudPRNT/manual/en/api-guide.html
-[designer]: https://star-document-markup-designer.smcs.site/main/index#designer
+* `toMarkup()` does not write the size and error correction of QR codes, the size of barcodes, or
+  `PrintDensity`, `PrintSpeed` and sound commands.
 
 ## Images
 
@@ -91,3 +107,9 @@ images, so converting an `ImageFile` to markup throws an `InvalidArgumentExcepti
 ## License
 
 [MIT](LICENSE)
+
+<!--- Links -->
+[markup]: https://star-m.jp/products/s_print/sdk/StarDocumentMarkup/manual/en/index.html
+[CPUtil]: https://star-m.jp/products/s_print/sdk/StarCloudPRNT/manual/en/cputil.html
+[dotnet]: https://star-m.jp/products/s_print/sdk/StarCloudPRNT/manual/en/api-guide.html
+[designer]: https://star-document-markup-designer.smcs.site/main/index#designer
