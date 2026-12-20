@@ -1,8 +1,12 @@
 # Star Document Markup for Receipt Printer
 
-Converts [Star Document Markup][markup] to a receipt of
-[`laulamanapps/receipt-printer`](https://github.com/LauLamanApps/receipt-printer), and back. Written in PHP, so
-no [CPUtil][CPUtil] or [.NET][dotnet] is needed. The receipt prints on every printer the core package supports.
+Converts [Star Document Markup](https://star-m.jp/products/s_print/sdk/StarDocumentMarkup/manual/en/index.html) to a
+receipt of [`receipt-printer`](https://github.com/LauLamanApps/receipt-printer), and back. In PHP, so without the CPUtil tool of Star.
+
+The language comes from Star, but you do not need a Star printer: it works with every driver that supports the same
+commands.
+
+**[Full documentation](https://laulamanapps.github.io/receipt-printer/)** · [Star Document Markup](https://laulamanapps.github.io/receipt-printer/markup/)
 
 ## Installation
 
@@ -10,7 +14,7 @@ no [CPUtil][CPUtil] or [.NET][dotnet] is needed. The receipt prints on every pri
 composer require laulamanapps/receipt-printer-star-document-markup
 ```
 
-## Usage
+## Quick reference
 
 ```php
 use LauLamanApps\ReceiptPrinter\StarDocumentMarkup\MarkupTransformer;
@@ -27,89 +31,31 @@ $receipt = MarkupTransformer::fromMarkup(<<<'MARKUP'
     MARKUP);
 
 $printer->print($receipt);
+
+echo MarkupTransformer::toMarkup($receipt); // and back
 ```
 
-And from a receipt to markup:
-
-```php
-use LauLamanApps\ReceiptPrinter\Domain\Enum\Alignment;
-use LauLamanApps\ReceiptPrinter\Domain\Enum\FontType;
-use LauLamanApps\ReceiptPrinter\Domain\ReceiptBuilder;
-
-$receipt = ReceiptBuilder::create()
-    ->align(Alignment::CENTER)
-        ->bold()->magnify(3, text: 'Wi-Fi')->end()
-        ->newline()
-        ->separator()
-        ->font(FontType::B)->underline('Valid until 2026-02-06')->end()
-    ->end()
-    ->cut(partial: true)
-    ->build();
-
-echo MarkupTransformer::toMarkup($receipt);
-```
-
-```txt
-[align: middle]\
-[bold: on]\
-[magnify: width 3; height 3]\
-Wi-Fi[magnify]\
-[bold]\
-
-----------------------------------------
-[font: b]\
-[underline: on]\
-Valid until 2026-02-06[underline]\
-[font]\
-[align]\
-[cut: partial]
-```
-
-Paste it in the [Star Document Markup Designer][designer] to see what it prints.
-
-## Supported tags
-
-| Tag | Notes |
+| Tag | |
 |---|---|
-| `align`, `bold`, `font`, `invert`, `negative`, `underline`, `upperline`, `magnify` (`mag`), `plain` | Styles; `[tag]` without parameters closes it, `[plain]` closes all |
-| `column` (`col`) | `left`, `right`, `short`, `indent` |
-| `barcode` (`bc`) | `type` (`qr`, `pdf417`, `code39`, `code93`, `code128`, `ean8`, `ean13`, `upca`, `upce`, `itf`), `data`; QR: `cell`, `level` |
-| `image` | See [Images](#images) |
-| `logo`, `cut`, `feed`, `space` (`sp`), `drawer` | |
+| `align`, `bold`, `font`, `invert`, `negative`, `underline`, `upperline`, `magnify` | Without parameters it ends the style; `[plain]` ends all |
+| `column` | `left`, `right`, `short`, `indent` |
+| `barcode` | `type`, `data`; for QR also `cell` and `level` |
+| `image` | `url`, `width`, `min-width`; first [allow images from a URL](https://laulamanapps.github.io/receipt-printer/star-driver/#images-from-a-url) |
+| `logo`, `cut`, `feed`, `space`, `drawer` | |
 
-A line of at least three `-`, `=`, `_`, `*`, `#`, `~` or `.` is a separator. A `\` at the end of a line
-joins it with the next line. Tags that are not supported are left out.
+- A `\` at the end of a line joins it with the next line.
+- Put a value with a `;` or `]` in quotes: `data "WIFI:T:nopass;S:SSID;;"`.
+- Tags that are not supported are left out.
 
-Put a value with a `;` or `]` in quotes, and escape `"` and `\` in it with a `\`. `toMarkup()` does this for you:
+What `toMarkup()` cannot write is in the [documentation](https://laulamanapps.github.io/receipt-printer/markup/#a-receipt-to-markup).
 
-```txt
-[barcode: type qr; data "WIFI:T:nopass;S:SSID;;"]
+## Tests
+
+```bash
+composer install
+composer test
 ```
-
-## Limitations
-
-* `toMarkup()` does not write the size and error correction of QR codes, the size of barcodes, or
-  `PrintDensity`, `PrintSpeed` and sound commands.
-
-## Images
-
-The [`[image]` tag](https://star-m.jp/products/s_print/sdk/StarDocumentMarkup/manual/en/tag-reference/image/index.html) is converted
-to an `ImageUrl` command and back:
-
-```txt
-[image: url https://example.com/logo.png; width 60%; min-width 48mm]\
-```
-
-Downloading images is off by default, see
-[Images from a URL](https://github.com/LauLamanApps/receipt-printer-driver-star-micronics#images-from-a-url). Markup has no local
-images, so converting an `ImageFile` to markup throws an `InvalidArgumentException`.
 
 ## License
 
 [MIT](LICENSE)
-
-<!--- Links -->
-[markup]: https://star-m.jp/products/s_print/sdk/StarDocumentMarkup/manual/en/index.html
-[CPUtil]: https://star-m.jp/products/s_print/sdk/StarCloudPRNT/manual/en/cputil.html
-[dotnet]: https://star-m.jp/products/s_print/sdk/StarCloudPRNT/manual/en/api-guide.html
-[designer]: https://star-document-markup-designer.smcs.site/main/index#designer
